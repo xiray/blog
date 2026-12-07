@@ -19,7 +19,8 @@ blog/
 ├── categories.json     类别列表
 ├── search-index.json   搜索索引（自动生成）
 ├── tools/              本地写作台（本机运行，不参与线上访问）
-│   ├── 写作台.bat       双击启动
+│   ├── 写作台.bat       双击启动（Windows）
+│   ├── 写作台.command   双击启动（macOS）
 │   ├── writer.html     写作界面
 │   ├── ai.html         AI 问答页
 │   ├── publish.py      本地服务
@@ -38,7 +39,12 @@ blog/
 
 ## 用写作台（推荐）
 
-双击 `tools/写作台.bat`，浏览器自动打开 `http://127.0.0.1:5178`。
+Windows 双击 `tools/写作台.bat`，macOS 双击 `tools/写作台.command`，浏览器自动打开 `http://127.0.0.1:5178`。
+
+- **macOS 第一次打开**：从网上下载的文件会被 Gatekeeper 拦一次，右键 →「打开」放行即可；`git clone` 下来的带着可执行位，直接双击就行。
+- **macOS 需要 Python 3.8+**：有 Xcode 命令行工具（`xcode-select --install`）或 Homebrew 的 Python 就够了，脚本会自己找（`python3` → `/opt/homebrew/bin/python3` → `/usr/local/bin/python3` → `/usr/bin/python3`）。
+- **想在终端里用**：`tools/写作台.command --sync`、`--rebuild` 这些参数会原样传给 `publish.py`；也可以用 `XI_PYTHON=/path/to/python3` 指定解释器。
+- 两个启动脚本做的事一样：切到 `tools/`、启动本地服务、等你在浏览器里写作。
 
 ### 两种写作模式
 

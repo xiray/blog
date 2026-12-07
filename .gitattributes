@@ -1,0 +1,4 @@
+# 启动脚本：macOS 的 .command 必须保持 LF。
+# 仓库 core.autocrlf=true，如果没有这条，在 Windows 上 checkout 再提交
+# 有概率把它变成 CRLF，到 mac 上双击就会报 bad interpreter: /bin/bash^M。
+tools/*.command text eol=lf
