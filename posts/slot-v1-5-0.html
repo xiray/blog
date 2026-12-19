@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slot v1.5.0：让常用文字跟着场景动起来 — xiray</title>
+<meta name="description" content="Slot v1.5.0 带来光标定位与填入后动作、更多动态占位符、面板搜索与最近使用，以及一键把选中文字存成格子。">
+<meta name="category" content="折腾记录">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/style.css?v=20261105d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='38' fill='%23ffb86b'/></svg>">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">xiray</a>
+    <nav class="nav">
+      <a href="../index.html">文章</a>
+      <a href="../about.html">关于</a>
+      <a href="https://github.com/xiray" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="article">
+
+    <header class="article-header">
+      <a class="back-link" href="../index.html">← 返回文章列表</a>
+      <h1>Slot v1.5.0：让常用文字跟着场景动起来</h1>
+      <p class="article-meta">2026 · 12 · 19
+        <span class="dot">·</span> <span class="cat-chip">折腾记录</span>
+        <span class="dot">·</span> 约 6 分钟</p>
+    </header>
+
+    <div class="prose">
+<p>Slot 是一个 macOS 菜单栏上的小工具：按一下快捷键，呼出几个圆点格子，点一下就能把保存的文字填入当前应用。它解决的从来不是“怎么输入”，而是“同一段话为什么每天都要重新打一遍”。</p>
+<p>v1.5.0 已经发布。这次更新主要围绕三件事：让填入的文字更懂上下文，让格子更好找，以及把顺手看到的好句子留下来。</p>
+<p><img src="../files/20261219115600-slot-icon.png" alt="Slot 图标"></p>
+<h3>光标停在哪里，现在可以提前安排</h3>
+<p>以前选中格子，文字填进去，光标总是落在整段话的末尾。可很多模板填完还要接着改：邮件称呼后面要写名字，括号里要补一句说明，命令行参数后面还要再接一个路径。</p>
+<p>v1.5.0 里，只要在格子文字里写 <code>{|}</code>，填入后光标就会停在这个位置。例如：</p>
+<p><code>【{|}】</code></p>
+<p>选中后，括号已经在文本框里了，光标正好停在中间，接着打字就行。如果确实想填入字面量 <code>{|}</code>，写成 <code>\{|}</code> 就可以。</p>
+<p>光标能定位之后，另一个问题也顺手解决了：填完一格之后还要按一下 Tab 才能去下一格。现在每个普通格子下方都有「填入后」选项，可以设为 <code>无</code>、<code>Tab</code>、<code>Return</code> 或 <code>↓</code>。把姓名、电话、地址三个格子分别设成“填完按 Tab”“填完按 Tab”“填完按 Return”，整套表单就可以一路按下去，不用来回伸手。</p>
+<p>这个动作只会在自动填入成功时触发；如果只是把文字复制到剪贴板，或者没开辅助功能权限，Slot 不会多按任何键。</p>
+<h3>动态内容：模板在填入那一刻才定型</h3>
+<p>v1.4.4 加入的 <code>{date:…}</code>、<code>{time:…}</code> 和 <code>{calc}</code> 已经能处理很多重复劳动了。v1.5.0 又补了一组更常用的占位符：</p>
+<ul><li><code>{clipboard}</code>：填入那一刻的剪贴板文本。只读取，不修改剪贴板，剪贴板保护仍然有效</li><li><code>{date+7d:yyyy-MM-dd}</code>：日期偏移，支持天 <code>d</code>、周 <code>w</code>、月 <code>mo</code>、年 <code>y</code> 等单位；<code>{time+30m:HH:mm}</code> 同理，<code>datetime</code> 则两种偏移都能用</li><li><code>{uuid}</code>：每次填入都生成一个新的小写 UUID</li><li><code>{random:A|B|C}</code>：从竖线分隔的选项里随机挑一个</li></ul>
+<p>比如一张周报格子可以写成：</p>
+<p><code>本周进展（{date-7d:M月d日} 至 {date:M月d日}）：{random:按计划推进|已完成|需要协调}</code></p>
+<p>更实用的是拼接。剪贴板里刚复制了一个订单号，切换到表格时选一个 <code>订单号：{clipboard}</code> 的格子，号就跟着进来了；再也不用先粘一次、再复制一次。同样的思路也能把 <code>{uuid}</code> 当作随手生成请求号或测试 ID 的入口。</p>
+<p>这些占位符都在填入时重新计算，编辑器下方显示的「填入预览」只是此刻的示例。<code>{calc}</code> 和固定算式 <code>{calc:…}</code> 的用法保持不变。</p>
+<h3>格子多了，也能一秒找到</h3>
+<p>随着预设越存越多，真正麻烦的往往不是“没有格子”，而是“知道存过，但不知道放在哪一格、哪个文件夹里”。</p>
+<p>v1.5.0 里，面板打开后按 <code>/</code> 就能打开搜索框；直接输入任意字母，也会打开搜索框并把这个字母填进去。搜索范围覆盖当前预设的所有可填入格子，包括文件夹和第二层文件夹里的子格。匹配时不过分计较大小写、全半角和重音，会查图标文字、填入文字原文以及所在文件夹的名称；标题或图标文字开头命中的会排在前面，最多列出 8 条。用 <code>↑</code> / <code>↓</code> 选择，<code>Return</code> 填入，<code>Esc</code> 回到面板；鼠标悬停和点击也照常可用。中文输入法组词时，方向键和回车会先交给输入法，不会误触。</p>
+<p>如果搜索框是空的，它显示的是「最近使用」：当前预设最近填入过的格子，最多 6 条。历史最多保留 24 条，按预设分开记录。临时要重复填同一个地址、同一个编号时，连搜索词都可以省掉。</p>
+<h3>看到好句子，顺手存成格子</h3>
+<p>还有一个我很喜欢的小功能：反向收藏。</p>
+<p>在「快捷键」页里，可以给「保存选中文字」再录一个全局快捷键。在任意应用里选中一段文字，按下快捷键，Slot 会把它存进当前应用对应预设（没有专属预设就用全局预设）的第一个空普通格。如果读不到选中的文字，就用剪贴板里的文字兜底，并且不会动剪贴板。格子会自动配上 <code>text.bubble.fill</code> 图标，图标文字取首行的前 12 个字符；存完之后可以 <code>⌘Z</code> 撤销。</p>
+<p>不想单独设快捷键的话，菜单栏里也有「把剪贴板文字存成格子」。平时看到一句常用的回复、一个地址或者一串参数，复制下来两步就能收进库里，下次直接呼出面板取用。</p>
+<h3>兼容与升级</h3>
+<ul><li>旧版设置可以直接使用：缺少“填入后”字段的格子默认是「无」，新的占位符也不会影响原有文字</li><li>固定的 <code>{calc:表达式}</code> 和每次填入时输入算式的 <code>{calc}</code> 仍然可用</li><li>系统要求 macOS 13 及以上</li></ul>
+<p>下载和完整更新记录在 <a href="https://github.com/xiray/slot/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>，源码在 <a href="https://github.com/xiray/slot" target="_blank" rel="noopener">xiray/slot</a>。也可以直接用 Homebrew：</p>
+<pre data-lang="bash"><code class="language-bash">brew trust xiray/tap
+brew install --cask xiray/tap/slot</code></pre>
+<p>已经装过的用户执行 <code>brew upgrade --cask slot</code> 即可升级。应用仍然使用本地自签名证书，没有经过 Apple 公证；首次打开如果被系统拦下，在 Finder 里右键 Slot 选择「打开」就行。</p>
+<h3>最后</h3>
+<p>Slot 最初只是想把“⌘C、切窗口、⌘V”这几步缩成一次点击。到了 v1.5.0，它开始记住光标该停在哪、下一次该按什么键、这个日期该写成哪一天，也会把你顺手看到的文字留下来。</p>
+<p>如果你也在 macOS 上每天重复输入同样的话，欢迎试试看，或者到仓库里提 issue 和想法。</p>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 xiray</span>
+    <span><a href="../index.html">回到首页</a></span>
+  </div>
+</footer>
+
+<script src="../assets/hl.js?v=20261105d"></script>
+<script src="../assets/toc.js?v=20261105d"></script>
+</body>
+</html>
