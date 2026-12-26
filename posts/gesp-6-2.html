@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesp-6：编程题第2题我的感悟 — xiray</title>
+<meta name="description" content="dfs与数的结合">
+<meta name="category" content="代码编写">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../assets/style.css?v=20261105d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='38' fill='%23ffb86b'/></svg>">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">xiray</a>
+    <nav class="nav">
+      <a href="../index.html">文章</a>
+      <a href="../about.html">关于</a>
+      <a href="https://github.com/xiray" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article class="article">
+
+    <header class="article-header">
+      <a class="back-link" href="../index.html">← 返回文章列表</a>
+      <h1>Gesp-6：编程题第2题我的感悟</h1>
+      <p class="article-meta">2026 · 12 · 08
+        <span class="dot">·</span> <span class="cat-chip">代码编写</span>
+        <span class="dot">·</span> 约 2 分钟</p>
+    </header>
+
+    <div class="prose">
+<h2>题目描述</h2>
+<ul><li>输入：给定一个正整数n，后面跟n组数据，每组数据由两个正整数组成，分别表示父节点和子节点，最终构成一棵树。</li><li>定义：把一个树上的连续的数据称为链（一个节点也是链），每个链（节点数&gt;=2）上每个节点都为祖先关系（即递增或递减）称为好串</li><li>要求：请求出能不能去掉若干条边，使每个部分都是好串，输出yes或 no</li></ul>
+<h2>解题思路</h2>
+<ol><li>采用深度优先搜索，查找每个好串所需要的节点数并判断是否能组成好串</li><li>依次递归，查找每一个节点的状态和祖先关系的节点</li></ol>
+<h2>判断方式</h2>
+<ol><li>当串的长度为1时，如果子节点的编号比父节点大，那么需要的节点就增加</li><li>如果需要的节点数&gt;1，那么就不能</li><li>如果需要的节点为1或者有好条件的节点&gt;=1，那么就是好串</li></ol>
+<h2>代码</h2>
+<pre data-lang="#include"><code class="language-#include">using namespace std;
+
+int n;
+vector&lt;vector&lt;int&gt;&gt; node;
+bool ok = true;
+
+int dfs(int u) {
+  int need = 0, good = 0;
+  for (int v : node[u]) {
+    int len = dfs(v);
+    if (len == 1) {
+      if (v &gt; u) need++;
+      else ok = false;
+    }
+    else if (v &gt; u) good++;
+  }
+  if (need &gt; 1) {
+    ok = false;
+    return 1;
+  }
+  if (need == 1) return 2;
+  if (good &gt;= 1) return 2;
+  return 1;
+}
+
+int main() {
+  cin &gt;&gt; n;
+  node.assign(n + 2, {});
+  int root = -1;
+  for (int i = 0; i &lt; n; i++) {
+    int x, y;
+    cin &gt;&gt; x &gt;&gt; y;
+    if (x == 0) root = y;
+    else node[x].push_back(y);
+  }
+  if (dfs(root) == 1) ok = false;
+  cout &lt;&lt; (ok ? "YES" : "NO") &lt;&lt; endl;
+}
+</code></pre>
+<h2>总结</h2>
+<p>这道是在树上用深度优先搜索，主要依赖节点编号以及满足节点的数量。</p>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 xiray</span>
+    <span><a href="../index.html">回到首页</a></span>
+  </div>
+</footer>
+
+<script src="../assets/hl.js?v=20261105d"></script>
+<script src="../assets/toc.js?v=20261105d"></script>
+</body>
+</html>
